@@ -288,29 +288,26 @@ def render(umbral_percentil, max_iter, algoritmos):
 
     # ── Tab 2: Visualizaciones
     with tabs[1]:
-        # Histograma del primer algoritmo
         primer_algo = [k for k in resultados if not k.startswith("_")]
         if primer_algo:
             r0 = resultados[primer_algo[0]]
             if "scores" in r0:
                 st.plotly_chart(
                     grafica_distribucion_scores(r0["scores"], r0["umbral"], r0["nombre"]),
-                    use_container_width=True
+                    use_container_width=True,
+                    key="hist_primer_algo"
                 )
 
-        # Votos ensemble
         if "_ensemble" in resultados:
-            st.plotly_chart(grafica_votos_ensemble(votos), use_container_width=True)
+            st.plotly_chart(grafica_votos_ensemble(votos), use_container_width=True, key="votos_ensemble")
 
-        # Scatter si hay ≥ 2 columnas numéricas
         if len(columnas) >= 2:
-            col_x = st.selectbox("Eje X", columnas, index=0)
-            col_y = st.selectbox("Eje Y", columnas, index=min(1, len(columnas)-1))
-            st.plotly_chart(grafica_scatter_anomalias(df, col_x, col_y, mascara), use_container_width=True)
+            col_x = st.selectbox("Eje X", columnas, index=0, key="scatter_x")
+            col_y = st.selectbox("Eje Y", columnas, index=min(1, len(columnas)-1), key="scatter_y")
+            st.plotly_chart(grafica_scatter_anomalias(df, col_x, col_y, mascara), use_container_width=True, key="scatter_plot")
 
-        # Boxplot
         if columnas:
-            st.plotly_chart(grafica_boxplot_anomalias(df, columnas, mascara), use_container_width=True)
+            st.plotly_chart(grafica_boxplot_anomalias(df, columnas, mascara), use_container_width=True, key="boxplot_main")
 
     # ── Tab 3: Estadísticas
     with tabs[2]:
@@ -324,13 +321,13 @@ def render(umbral_percentil, max_iter, algoritmos):
         if len(columnas) >= 2:
             from core.metricas import calcular_correlaciones
             corr = calcular_correlaciones(df, columnas)
-            st.plotly_chart(grafica_heatmap_correlacion(corr), use_container_width=True)
+            st.plotly_chart(grafica_heatmap_correlacion(corr), use_container_width=True, key="heatmap_corr")
 
     # ── Tab 4: Por algoritmo
     with tabs[3]:
         tabla_comp = comparar_resultados(resultados, len(df))
         st.dataframe(tabla_comp, use_container_width=True)
-        st.plotly_chart(grafica_comparacion_barras(tabla_comp), use_container_width=True)
+        st.plotly_chart(grafica_comparacion_barras(tabla_comp), use_container_width=True, key="barras_comparacion")
 
         for nombre, r in resultados.items():
             if nombre.startswith("_") or "error" in r:
@@ -338,9 +335,11 @@ def render(umbral_percentil, max_iter, algoritmos):
             with st.expander(f"{r.get('icono','🔹')} {r['nombre']} — {r['n_anomalias']} anomalías"):
                 st.write(r.get("descripcion", ""))
                 if "scores" in r:
+                    nombre_key = nombre.replace(" ", "_").replace("(", "").replace(")", "")
                     st.plotly_chart(
                         grafica_distribucion_scores(r["scores"], r["umbral"], r["nombre"]),
-                        use_container_width=True
+                        use_container_width=True,
+                        key=f"hist_{nombre_key}"
                     )
 
     # ── Tab 5: Exportar
