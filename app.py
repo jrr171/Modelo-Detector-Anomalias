@@ -1,7 +1,7 @@
 import streamlit as st
 
 st.set_page_config(
-    page_title="AnomalyIQ - Sistema de Detección de Anomalías",
+    page_title="AnomalyIQ - Sistema de Detección de Anomalías de base de datos de empresas dentro del sector de Comercio Exterior",
     page_icon="🔬",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -134,7 +134,6 @@ if "scores_por_algo" not in st.session_state:
 with st.sidebar:
     st.markdown('<div class="sidebar-logo">🔬 AnomalyIQ</div>', unsafe_allow_html=True)
     st.markdown("**Sistema de Detección de Anomalías**")
-    st.markdown("*Proyecto de Tesis - Machine Learning*")
     st.divider()
 
     pagina = st.radio(
